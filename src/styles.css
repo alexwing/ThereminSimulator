@@ -547,8 +547,8 @@ body::after {
 
 .meter-fill {
   height: 100%;
+  width: 0%;
   background: linear-gradient(90deg, var(--cyan), var(--magenta), var(--amber));
-  transition: width 0.05s linear;
   box-shadow: 0 0 12px rgba(0,229,255,0.5);
 }
 

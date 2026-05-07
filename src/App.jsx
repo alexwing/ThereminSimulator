@@ -147,7 +147,15 @@ export default function App() {
   const tabContent = useMemo(() => {
     switch (activeTab) {
       case 'live':
-        return <HUD freq={live.freq} gain={live.gain} hands={hands} swap={settings.swapHands} />;
+        return (
+          <HUD
+            freq={live.freq}
+            gain={live.gain}
+            hands={hands}
+            swap={settings.swapHands}
+            getAnalyser={getAnalyser}
+          />
+        );
       case 'wave':
         return <Oscilloscope getAnalyser={getAnalyser} />;
       case 'controls':
