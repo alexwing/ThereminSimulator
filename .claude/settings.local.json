@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(npm install --no-audit --no-fund 2>&1)",
+      "PowerShell(try { $r = Invoke-WebRequest -Uri http://localhost:5173/ -UseBasicParsing -TimeoutSec 5; \"STATUS: $\\($r.StatusCode\\)\"; if \\($r.Content -match '<div id=\"root\">'\\) { \"ROOT_DIV: ok\" }; if \\($r.Content -match '/src/main.jsx'\\) { \"MAIN_JSX: ok\" } } catch { \"ERR: $\\($_.Exception.Message\\)\" })"
+    ]
+  }
+}
