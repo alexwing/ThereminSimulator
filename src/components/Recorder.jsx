@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { IconRecord, IconStop, IconDownload, IconTrash } from './Icons.jsx';
 
 function pickMimeType() {
   const candidates = [
@@ -32,7 +33,6 @@ export default function Recorder({ getStream, disabled }) {
   const chunksRef = useRef([]);
   const mimeRef = useRef('');
 
-  // Revoke blob URLs on unmount.
   useEffect(() => () => {
     items.forEach((it) => URL.revokeObjectURL(it.url));
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -62,14 +62,10 @@ export default function Recorder({ getStream, disabled }) {
       const mt = mimeRef.current || 'audio/webm';
       const blob = new Blob(chunksRef.current, { type: mt });
       const url = URL.createObjectURL(blob);
-      const item = {
-        id: newId(),
-        url,
-        mime: mt,
-        ext: extFor(mt),
-        createdAt: new Date(),
-      };
-      setItems((prev) => [item, ...prev]);
+      setItems((prev) => [
+        { id: newId(), url, mime: mt, ext: extFor(mt), createdAt: new Date() },
+        ...prev,
+      ]);
       setRecording(false);
     };
     rec.start();
@@ -102,16 +98,22 @@ export default function Recorder({ getStream, disabled }) {
     <div className="recorder">
       <div className="row">
         {!recording ? (
-          <button className="btn" onClick={start} disabled={disabled}>● Grabar</button>
+          <button className="btn" onClick={start} disabled={disabled}>
+            <IconRecord size={16} /> Grabar
+          </button>
         ) : (
-          <button className="btn danger" onClick={stop}>■ Detener</button>
+          <button className="btn danger" onClick={stop}>
+            <IconStop size={16} /> Detener
+          </button>
         )}
         {recording && <span className="tag rec">REC</span>}
         <span className="recorder-count">
-          {items.length ? `${items.length} grabacion${items.length === 1 ? '' : 'es'}` : 'sin grabaciones'}
+          {items.length ? `${items.length} clip${items.length === 1 ? '' : 's'}` : 'sin clips'}
         </span>
         {items.length > 0 && (
-          <button className="btn-icon" title="Eliminar todas" onClick={clearAll}>✕</button>
+          <button className="btn-icon" title="Eliminar todas" onClick={clearAll}>
+            <IconTrash size={14} />
+          </button>
         )}
       </div>
 
@@ -130,8 +132,12 @@ export default function Recorder({ getStream, disabled }) {
                 title="Descargar"
                 href={it.url}
                 download={`theremin-${it.createdAt.toISOString().replace(/[:.]/g, '-')}.${it.ext}`}
-              >↓</a>
-              <button className="btn-icon" title="Eliminar" onClick={() => remove(it.id)}>✕</button>
+              >
+                <IconDownload size={14} />
+              </a>
+              <button className="btn-icon" title="Eliminar" onClick={() => remove(it.id)}>
+                <IconTrash size={14} />
+              </button>
             </div>
           </li>
         ))}

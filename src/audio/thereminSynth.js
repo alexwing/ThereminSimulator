@@ -1,7 +1,7 @@
 /**
  * Theremin voice built on Web Audio:
  *   OscillatorNode -> GainNode (envelope) -> BiquadFilterNode (lowpass) ->
- *     [ctx.destination, MediaStreamAudioDestinationNode (for recording)]
+ *     [ctx.destination, AnalyserNode (visualization), MediaStreamAudioDestinationNode (recording)]
  *
  * Frequency and gain are smoothed with `setTargetAtTime` to avoid clicks.
  */
@@ -11,8 +11,9 @@ export class ThereminSynth {
     this.osc = null;
     this.gain = null;
     this.filter = null;
+    this.analyser = null;
     this.recorderDest = null;
-    this.smoothing = 0.04; // seconds
+    this.smoothing = 0.04;
     this.started = false;
   }
 
@@ -22,6 +23,9 @@ export class ThereminSynth {
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     const filter = ctx.createBiquadFilter();
+    const analyser = ctx.createAnalyser();
+    analyser.fftSize = 2048;
+    analyser.smoothingTimeConstant = 0.6;
     const recorderDest = ctx.createMediaStreamDestination();
 
     osc.type = 'sine';
@@ -34,6 +38,7 @@ export class ThereminSynth {
     osc.connect(gain);
     gain.connect(filter);
     filter.connect(ctx.destination);
+    filter.connect(analyser);
     filter.connect(recorderDest);
 
     osc.start();
@@ -42,6 +47,7 @@ export class ThereminSynth {
     this.osc = osc;
     this.gain = gain;
     this.filter = filter;
+    this.analyser = analyser;
     this.recorderDest = recorderDest;
     this.started = true;
   }
@@ -60,6 +66,7 @@ export class ThereminSynth {
     this.osc = null;
     this.gain = null;
     this.filter = null;
+    this.analyser = null;
     this.recorderDest = null;
     this.started = false;
   }
@@ -93,8 +100,11 @@ export class ThereminSynth {
     this.filter.frequency.setTargetAtTime(hz, t, 0.05);
   }
 
-  /** MediaStream that mirrors the synth output, suitable for MediaRecorder. */
   getRecorderStream() {
     return this.recorderDest?.stream || null;
+  }
+
+  getAnalyser() {
+    return this.analyser || null;
   }
 }

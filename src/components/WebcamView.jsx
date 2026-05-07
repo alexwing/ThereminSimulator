@@ -1,4 +1,4 @@
-import { forwardRef, useEffect, useRef } from 'react';
+import { forwardRef, useEffect, useRef, useState } from 'react';
 import { handBoundingBox } from '../utils/mapping.js';
 
 const HAND_CONNECTIONS = [
@@ -11,8 +11,8 @@ const HAND_CONNECTIONS = [
 ];
 
 const HAND_COLORS = {
-  Right: '#58a6ff',
-  Left: '#f0883e',
+  Right: '#00e5ff',
+  Left: '#ff2bd6',
 };
 
 const DEFAULT_VIZ = {
@@ -28,6 +28,7 @@ const WebcamView = forwardRef(function WebcamView(
   ref
 ) {
   const canvasRef = useRef(null);
+  const [aspect, setAspect] = useState(4 / 3);
 
   useEffect(() => {
     if (ref) {
@@ -35,6 +36,25 @@ const WebcamView = forwardRef(function WebcamView(
       else ref.current = canvasRef.current;
     }
   }, [ref]);
+
+  // Sync the stage's aspect ratio with the actual video resolution so the
+  // landmark canvas overlay aligns 1:1 with the displayed frame (no `cover` crop).
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    const update = () => {
+      const w = video.videoWidth;
+      const h = video.videoHeight;
+      if (w && h) setAspect(w / h);
+    };
+    update();
+    video.addEventListener('loadedmetadata', update);
+    video.addEventListener('resize', update);
+    return () => {
+      video.removeEventListener('loadedmetadata', update);
+      video.removeEventListener('resize', update);
+    };
+  }, [videoRef]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -54,16 +74,15 @@ const WebcamView = forwardRef(function WebcamView(
 
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      // Mirror horizontally so the canvas matches the mirrored video.
+      // Mirror the canvas so coordinates align with the mirrored <video>.
       ctx.save();
       ctx.translate(canvas.width, 0);
       ctx.scale(-1, 1);
 
-      // Active control band (horizontal lines marking where mapping reaches 0% and 100%).
       if (viz.showActiveBand && activeMargin > 0) {
-        ctx.strokeStyle = 'rgba(255,255,255,0.18)';
+        ctx.strokeStyle = 'rgba(0, 229, 255, 0.35)';
         ctx.setLineDash([8, 6]);
-        ctx.lineWidth = 1;
+        ctx.lineWidth = 1.5;
         const yTop = activeMargin * canvas.height;
         const yBot = (1 - activeMargin) * canvas.height;
         ctx.beginPath();
@@ -97,6 +116,8 @@ const WebcamView = forwardRef(function WebcamView(
 
         if (viz.showSkeleton) {
           ctx.strokeStyle = color;
+          ctx.shadowColor = color;
+          ctx.shadowBlur = 8;
           ctx.lineWidth = Math.max(2, canvas.width / 400);
           for (const [a, b] of HAND_CONNECTIONS) {
             const pa = hand.landmarks[a];
@@ -107,6 +128,7 @@ const WebcamView = forwardRef(function WebcamView(
             ctx.lineTo(pb.x * canvas.width, pb.y * canvas.height);
             ctx.stroke();
           }
+          ctx.shadowBlur = 0;
         }
 
         if (viz.showLandmarks) {
@@ -122,9 +144,12 @@ const WebcamView = forwardRef(function WebcamView(
           const tip = hand.landmarks[8];
           if (tip) {
             ctx.fillStyle = color;
+            ctx.shadowColor = color;
+            ctx.shadowBlur = 18;
             ctx.beginPath();
             ctx.arc(tip.x * canvas.width, tip.y * canvas.height, Math.max(5, canvas.width / 150), 0, Math.PI * 2);
             ctx.fill();
+            ctx.shadowBlur = 0;
             ctx.strokeStyle = '#ffffff';
             ctx.lineWidth = 3;
             ctx.beginPath();
@@ -144,7 +169,7 @@ const WebcamView = forwardRef(function WebcamView(
   }, [hands, videoRef, viz, activeMargin]);
 
   return (
-    <div className="webcam-stage">
+    <div className="webcam-stage" style={{ aspectRatio: aspect }}>
       <video ref={videoRef} playsInline muted />
       <canvas ref={canvasRef} />
     </div>

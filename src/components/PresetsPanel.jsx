@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { IconPlus, IconDownload, IconUpload, IconEdit, IconRefresh, IconClose } from './Icons.jsx';
 
 const newId = () =>
   (typeof crypto !== 'undefined' && crypto.randomUUID)
@@ -64,7 +65,6 @@ export default function PresetsPanel({ presets, settings, onChange, onApply }) {
         .filter((p) => p && typeof p.name === 'string' && p.settings && typeof p.settings === 'object')
         .map((p) => ({ id: p.id || newId(), name: p.name, settings: p.settings }));
       if (!cleaned.length) throw new Error('Sin presets válidos');
-      // Merge by id, preferring incoming.
       const byId = new Map(presets.map((p) => [p.id, p]));
       for (const p of cleaned) byId.set(p.id, p);
       onChange(Array.from(byId.values()));
@@ -76,9 +76,15 @@ export default function PresetsPanel({ presets, settings, onChange, onApply }) {
   return (
     <div className="presets">
       <div className="row">
-        <button className="btn" onClick={saveCurrent}>+ Guardar actual</button>
-        <button className="btn secondary" onClick={exportJson} disabled={!presets.length}>Exportar</button>
-        <button className="btn secondary" onClick={() => fileInputRef.current?.click()}>Importar</button>
+        <button className="btn" onClick={saveCurrent}>
+          <IconPlus size={14} /> Guardar
+        </button>
+        <button className="btn secondary" onClick={exportJson} disabled={!presets.length} title="Exportar JSON">
+          <IconDownload size={14} /> Exportar
+        </button>
+        <button className="btn secondary" onClick={() => fileInputRef.current?.click()} title="Importar JSON">
+          <IconUpload size={14} /> Importar
+        </button>
         <input
           ref={fileInputRef}
           type="file"
@@ -122,9 +128,9 @@ export default function PresetsPanel({ presets, settings, onChange, onApply }) {
                 </button>
               )}
               <div className="preset-actions">
-                <button title="Renombrar" onClick={() => startRename(preset)}>✎</button>
-                <button title="Sobrescribir con actual" onClick={() => overwrite(preset.id)}>↻</button>
-                <button title="Eliminar" onClick={() => remove(preset.id)}>✕</button>
+                <button title="Renombrar" onClick={() => startRename(preset)}><IconEdit size={14} /></button>
+                <button title="Sobrescribir con actual" onClick={() => overwrite(preset.id)}><IconRefresh size={14} /></button>
+                <button title="Eliminar" onClick={() => remove(preset.id)}><IconClose size={14} /></button>
               </div>
             </li>
           ))}

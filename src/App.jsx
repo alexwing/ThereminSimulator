@@ -4,6 +4,7 @@ import ControlsPanel from './components/ControlsPanel.jsx';
 import HUD from './components/HUD.jsx';
 import Recorder from './components/Recorder.jsx';
 import PresetsPanel from './components/PresetsPanel.jsx';
+import Oscilloscope from './components/Oscilloscope.jsx';
 import { useWebcam } from './hooks/useWebcam.js';
 import { useHandTracking } from './hooks/useHandTracking.js';
 import { useAudioEngine } from './hooks/useAudioEngine.js';
@@ -18,6 +19,7 @@ const DEFAULT_SETTINGS = {
   waveform: 'sine',
   scale: 'free',
   activeMargin: 0.15,
+  swapHands: false,
 };
 
 const DEFAULT_VIZ = {
@@ -30,6 +32,7 @@ const DEFAULT_VIZ = {
 
 const TABS = [
   { id: 'live', label: 'En vivo' },
+  { id: 'wave', label: 'Onda' },
   { id: 'controls', label: 'Controles' },
   { id: 'presets', label: 'Presets' },
   { id: 'recorder', label: 'Grabación' },
@@ -62,25 +65,25 @@ export default function App() {
       if (!synth) return;
       const s = settingsRef.current;
 
-      const right = controlPoint(hands.Right);
-      const left = controlPoint(hands.Left);
+      const pitchHand = controlPoint(s.swapHands ? hands.Left : hands.Right);
+      const volumeHand = controlPoint(s.swapHands ? hands.Right : hands.Left);
 
       let freq = synth.osc?.frequency.value ?? s.fMin;
       let gain = 0;
 
-      if (right) {
-        freq = positionToFrequency(right.y, s.fMin, s.fMax, s.scale, s.activeMargin);
+      if (pitchHand) {
+        freq = positionToFrequency(pitchHand.y, s.fMin, s.fMax, s.scale, s.activeMargin);
         synth.setFrequency(freq);
       }
 
-      if (left) {
-        gain = positionToGain(left.y, { curve: s.volumeCurve, margin: s.activeMargin });
-      } else if (right) {
+      if (volumeHand) {
+        gain = positionToGain(volumeHand.y, { curve: s.volumeCurve, margin: s.activeMargin });
+      } else if (pitchHand) {
         gain = 0.3;
       }
       synth.setGain(gain);
 
-      setLive({ freq: right ? freq : 0, gain });
+      setLive({ freq: pitchHand ? freq : 0, gain });
     },
     [synthRef]
   );
@@ -97,7 +100,14 @@ export default function App() {
     setLive({ freq: 0, gain: 0 });
   };
 
-  const getRecorderStream = useCallback(() => synthRef.current?.getRecorderStream() || null, [synthRef]);
+  const getRecorderStream = useCallback(
+    () => synthRef.current?.getRecorderStream() || null,
+    [synthRef]
+  );
+  const getAnalyser = useCallback(
+    () => synthRef.current?.getAnalyser() || null,
+    [synthRef]
+  );
 
   const applyPreset = (preset) => {
     setSettings({ ...DEFAULT_SETTINGS, ...preset.settings });
@@ -106,7 +116,9 @@ export default function App() {
   const tabContent = useMemo(() => {
     switch (activeTab) {
       case 'live':
-        return <HUD freq={live.freq} gain={live.gain} hands={hands} />;
+        return <HUD freq={live.freq} gain={live.gain} hands={hands} swap={settings.swapHands} />;
+      case 'wave':
+        return <Oscilloscope getAnalyser={getAnalyser} />;
       case 'controls':
         return (
           <ControlsPanel
@@ -130,25 +142,26 @@ export default function App() {
       default:
         return null;
     }
-  }, [activeTab, live, hands, settings, viz, presets, audioReady, getRecorderStream]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeTab, live, hands, settings, viz, presets, audioReady, getRecorderStream, getAnalyser]);
 
   return (
     <div className="app">
       <header className="app-header">
-        <div>
-          <h1>Theremin Simulator</h1>
+        <div className="brand">
+          <h1>THEREMIN<span className="brand-accent">·SIM</span></h1>
           <div className="subtitle">
-            Mano derecha = tono · Mano izquierda = volumen ·{' '}
+            <span>Mano derecha = tono · Mano izquierda = volumen</span>
             {running
               ? <span className="tag live">EN VIVO</span>
               : <span className="tag idle">DETENIDO</span>}
           </div>
         </div>
-        <div>
+        <div className="header-actions">
           {!running ? (
-            <button className="btn" onClick={handleStart}>Iniciar Theremin</button>
+            <button className="btn power" onClick={handleStart}>● Iniciar Theremin</button>
           ) : (
-            <button className="btn secondary" onClick={handleStop}>Detener</button>
+            <button className="btn secondary" onClick={handleStop}>■ Detener</button>
           )}
         </div>
       </header>
@@ -163,11 +176,13 @@ export default function App() {
           />
           {!running && (
             <div className="start-overlay">
-              <h2 style={{ margin: 0, color: 'var(--fg)' }}>Listo para tocar</h2>
-              <p>
-                Pulsa <strong>Iniciar Theremin</strong> y concede acceso a la cámara.
-                Mano derecha = tono, mano izquierda = volumen.
-              </p>
+              <div className="start-card">
+                <h2>Listo para tocar</h2>
+                <p>
+                  Pulsa <strong>Iniciar Theremin</strong> y concede acceso a la cámara.
+                  Mano derecha = tono, mano izquierda = volumen.
+                </p>
+              </div>
             </div>
           )}
           {camError && <div className="error overlay-error">Webcam: {camError}</div>}

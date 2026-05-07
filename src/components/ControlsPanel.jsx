@@ -1,4 +1,5 @@
 import { SCALE_OPTIONS } from '../utils/scales.js';
+import { WaveformIcon, IconSwap } from './Icons.jsx';
 
 const WAVEFORMS = ['sine', 'triangle', 'sawtooth', 'square'];
 
@@ -11,7 +12,7 @@ export default function ControlsPanel({ settings, onChange, viz, onVizChange }) 
       <div className="control">
         <label>
           <span>Tono mínimo</span>
-          <span>{settings.fMin.toFixed(0)} Hz</span>
+          <span className="lcd-mini">{settings.fMin.toFixed(0)} Hz</span>
         </label>
         <input
           type="range"
@@ -29,7 +30,7 @@ export default function ControlsPanel({ settings, onChange, viz, onVizChange }) 
       <div className="control">
         <label>
           <span>Tono máximo</span>
-          <span>{settings.fMax.toFixed(0)} Hz</span>
+          <span className="lcd-mini">{settings.fMax.toFixed(0)} Hz</span>
         </label>
         <input
           type="range"
@@ -47,7 +48,7 @@ export default function ControlsPanel({ settings, onChange, viz, onVizChange }) 
       <div className="control">
         <label>
           <span>Zona activa</span>
-          <span>{Math.round(settings.activeMargin * 100)}%</span>
+          <span className="lcd-mini">{Math.round(settings.activeMargin * 100)}%</span>
         </label>
         <input
           type="range"
@@ -62,7 +63,7 @@ export default function ControlsPanel({ settings, onChange, viz, onVizChange }) 
       <div className="control">
         <label>
           <span>Suavizado</span>
-          <span>{(settings.smoothing * 1000).toFixed(0)} ms</span>
+          <span className="lcd-mini">{(settings.smoothing * 1000).toFixed(0)} ms</span>
         </label>
         <input
           type="range"
@@ -77,7 +78,7 @@ export default function ControlsPanel({ settings, onChange, viz, onVizChange }) 
       <div className="control">
         <label>
           <span>Curva volumen</span>
-          <span>{settings.volumeCurve.toFixed(1)}</span>
+          <span className="lcd-mini">{settings.volumeCurve.toFixed(1)}</span>
         </label>
         <input
           type="range"
@@ -89,16 +90,23 @@ export default function ControlsPanel({ settings, onChange, viz, onVizChange }) 
         />
       </div>
 
-      <div className="control control-row">
-        <label><span>Forma de onda</span></label>
-        <select
-          value={settings.waveform}
-          onChange={(e) => update({ waveform: e.target.value })}
-        >
+      <div className="control">
+        <span className="control-title">Forma de onda</span>
+        <div className="waveform-picker">
           {WAVEFORMS.map((w) => (
-            <option key={w} value={w}>{w}</option>
+            <button
+              key={w}
+              type="button"
+              className={`waveform-btn ${settings.waveform === w ? 'active' : ''}`}
+              onClick={() => update({ waveform: w })}
+              title={w}
+              aria-pressed={settings.waveform === w}
+            >
+              <WaveformIcon type={w} size={26} />
+              <span>{w}</span>
+            </button>
           ))}
-        </select>
+        </div>
       </div>
 
       <div className="control control-row">
@@ -111,6 +119,22 @@ export default function ControlsPanel({ settings, onChange, viz, onVizChange }) 
             <option key={s} value={s}>{s}</option>
           ))}
         </select>
+      </div>
+
+      <div className="control">
+        <button
+          type="button"
+          className={`hand-swap ${settings.swapHands ? 'active' : ''}`}
+          onClick={() => update({ swapHands: !settings.swapHands })}
+          aria-pressed={!!settings.swapHands}
+          title="Intercambiar el rol de las manos"
+        >
+          <IconSwap size={16} />
+          <div className="hand-swap-label">
+            <strong>{settings.swapHands ? 'L = tono · R = volumen' : 'R = tono · L = volumen'}</strong>
+            <span>Intercambiar manos</span>
+          </div>
+        </button>
       </div>
 
       {viz && (
