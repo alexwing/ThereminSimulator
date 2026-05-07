@@ -1,0 +1,111 @@
+{
+  "header": {
+    "tagline": "Right hand = pitch · Left hand = volume",
+    "live": "LIVE",
+    "idle": "OFF",
+    "start": "Start Theremin",
+    "stop": "Stop",
+    "fullscreenEnter": "Immersive mode",
+    "fullscreenExit": "Exit immersive mode",
+    "language": "Language"
+  },
+  "tabs": {
+    "live": "Live",
+    "wave": "Wave",
+    "controls": "Controls",
+    "presets": "Presets",
+    "recorder": "Recording"
+  },
+  "overlay": {
+    "title": "Ready to play",
+    "body": "Click Start Theremin and grant camera access. Right hand = pitch, left hand = volume."
+  },
+  "errors": {
+    "webcam": "Webcam: {{message}}",
+    "tracking": "Tracking: {{message}}"
+  },
+  "controls": {
+    "fMin": "Min pitch",
+    "fMax": "Max pitch",
+    "activeMargin": "Active zone",
+    "smoothing": "Smoothing",
+    "volumeCurve": "Volume curve",
+    "waveform": "Waveform",
+    "scale": "Scale",
+    "swap": "Swap hands",
+    "swapDescriptionDefault": "R = pitch · L = volume",
+    "swapDescriptionSwapped": "L = pitch · R = volume",
+    "viz": {
+      "title": "Visualization",
+      "skeleton": "Skeleton",
+      "landmarks": "Landmarks",
+      "keypoint": "Key point",
+      "boundingBox": "Bounding box",
+      "activeBand": "Active band"
+    },
+    "scales": {
+      "chromatic": "Chromatic",
+      "major": "Major",
+      "minor": "Minor",
+      "pentatonic": "Pentatonic",
+      "blues": "Blues",
+      "free": "Free"
+    },
+    "waveforms": {
+      "sine": "Sine",
+      "triangle": "Triangle",
+      "sawtooth": "Sawtooth",
+      "square": "Square"
+    }
+  },
+  "hud": {
+    "freq": "Freq",
+    "note": "Note",
+    "vol": "Vol",
+    "volume": "Volume",
+    "hands": "Hands",
+    "pitch": "pitch",
+    "volumeShort": "vol"
+  },
+  "presets": {
+    "save": "Save",
+    "export": "Export",
+    "import": "Import",
+    "empty": "No presets saved.",
+    "actions": {
+      "apply": "Apply preset",
+      "rename": "Rename",
+      "overwrite": "Overwrite with current",
+      "delete": "Delete"
+    },
+    "prompts": {
+      "name": "Preset name",
+      "default": "Preset {{n}}",
+      "delete": "Delete this preset?",
+      "overwrite": "Overwrite this preset with the current settings?"
+    },
+    "errors": {
+      "import": "Import failed: {{message}}",
+      "invalidFormat": "Invalid format",
+      "noValid": "No valid presets"
+    }
+  },
+  "recorder": {
+    "record": "Record",
+    "stop": "Stop",
+    "rec": "REC",
+    "clipsOne": "{{count}} clip",
+    "clipsOther": "{{count}} clips",
+    "noClips": "no clips",
+    "deleteAll": "Delete all",
+    "promptDeleteAll": "Delete the {{count}} recordings?",
+    "actions": {
+      "download": "Download",
+      "delete": "Delete"
+    },
+    "errors": {
+      "audio": "Audio not initialized.",
+      "start": "Could not start: {{message}}"
+    }
+  }
+}

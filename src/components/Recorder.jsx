@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { IconRecord, IconStop, IconDownload, IconTrash } from './Icons.jsx';
 
 function pickMimeType() {
@@ -26,6 +27,7 @@ const formatTime = (d) =>
   d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 
 export default function Recorder({ getStream, disabled }) {
+  const { t } = useTranslation();
   const [recording, setRecording] = useState(false);
   const [items, setItems] = useState([]);
   const [error, setError] = useState(null);
@@ -42,7 +44,7 @@ export default function Recorder({ getStream, disabled }) {
     setError(null);
     const stream = getStream?.();
     if (!stream) {
-      setError('Audio no inicializado.');
+      setError(t('recorder.errors.audio'));
       return;
     }
     const mime = pickMimeType();
@@ -51,7 +53,7 @@ export default function Recorder({ getStream, disabled }) {
     try {
       rec = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
     } catch (err) {
-      setError(`No se pudo iniciar: ${err.message}`);
+      setError(t('recorder.errors.start', { message: err.message }));
       return;
     }
     chunksRef.current = [];
@@ -89,29 +91,33 @@ export default function Recorder({ getStream, disabled }) {
 
   const clearAll = () => {
     if (!items.length) return;
-    if (!window.confirm(`¿Eliminar las ${items.length} grabaciones?`)) return;
+    if (!window.confirm(t('recorder.promptDeleteAll', { count: items.length }))) return;
     items.forEach((it) => URL.revokeObjectURL(it.url));
     setItems([]);
   };
+
+  const countLabel = items.length === 0
+    ? t('recorder.noClips')
+    : items.length === 1
+      ? t('recorder.clipsOne', { count: 1 })
+      : t('recorder.clipsOther', { count: items.length });
 
   return (
     <div className="recorder">
       <div className="row">
         {!recording ? (
           <button className="btn" onClick={start} disabled={disabled}>
-            <IconRecord size={16} /> Grabar
+            <IconRecord size={16} /> {t('recorder.record')}
           </button>
         ) : (
           <button className="btn danger" onClick={stop}>
-            <IconStop size={16} /> Detener
+            <IconStop size={16} /> {t('recorder.stop')}
           </button>
         )}
-        {recording && <span className="tag rec">REC</span>}
-        <span className="recorder-count">
-          {items.length ? `${items.length} clip${items.length === 1 ? '' : 's'}` : 'sin clips'}
-        </span>
+        {recording && <span className="tag rec">{t('recorder.rec')}</span>}
+        <span className="recorder-count">{countLabel}</span>
         {items.length > 0 && (
-          <button className="btn-icon" title="Eliminar todas" onClick={clearAll}>
+          <button className="btn-icon" title={t('recorder.deleteAll')} onClick={clearAll}>
             <IconTrash size={14} />
           </button>
         )}
@@ -129,13 +135,19 @@ export default function Recorder({ getStream, disabled }) {
             <div className="recording-actions">
               <a
                 className="btn-icon"
-                title="Descargar"
+                title={t('recorder.actions.download')}
+                aria-label={t('recorder.actions.download')}
                 href={it.url}
                 download={`theremin-${it.createdAt.toISOString().replace(/[:.]/g, '-')}.${it.ext}`}
               >
                 <IconDownload size={14} />
               </a>
-              <button className="btn-icon" title="Eliminar" onClick={() => remove(it.id)}>
+              <button
+                className="btn-icon"
+                title={t('recorder.actions.delete')}
+                aria-label={t('recorder.actions.delete')}
+                onClick={() => remove(it.id)}
+              >
                 <IconTrash size={14} />
               </button>
             </div>

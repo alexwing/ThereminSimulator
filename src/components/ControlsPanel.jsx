@@ -1,9 +1,11 @@
+import { useTranslation } from 'react-i18next';
 import { SCALE_OPTIONS } from '../utils/scales.js';
 import { WaveformIcon, IconSwap } from './Icons.jsx';
 
 const WAVEFORMS = ['sine', 'triangle', 'sawtooth', 'square'];
 
 export default function ControlsPanel({ settings, onChange, viz, onVizChange }) {
+  const { t } = useTranslation();
   const update = (patch) => onChange({ ...settings, ...patch });
   const updateViz = (patch) => onVizChange({ ...viz, ...patch });
 
@@ -11,7 +13,7 @@ export default function ControlsPanel({ settings, onChange, viz, onVizChange }) 
     <div className="controls">
       <div className="control">
         <label>
-          <span>Tono mínimo</span>
+          <span>{t('controls.fMin')}</span>
           <span className="lcd-mini">{settings.fMin.toFixed(0)} Hz</span>
         </label>
         <input
@@ -29,7 +31,7 @@ export default function ControlsPanel({ settings, onChange, viz, onVizChange }) 
 
       <div className="control">
         <label>
-          <span>Tono máximo</span>
+          <span>{t('controls.fMax')}</span>
           <span className="lcd-mini">{settings.fMax.toFixed(0)} Hz</span>
         </label>
         <input
@@ -47,7 +49,7 @@ export default function ControlsPanel({ settings, onChange, viz, onVizChange }) 
 
       <div className="control">
         <label>
-          <span>Zona activa</span>
+          <span>{t('controls.activeMargin')}</span>
           <span className="lcd-mini">{Math.round(settings.activeMargin * 100)}%</span>
         </label>
         <input
@@ -62,7 +64,7 @@ export default function ControlsPanel({ settings, onChange, viz, onVizChange }) 
 
       <div className="control">
         <label>
-          <span>Suavizado</span>
+          <span>{t('controls.smoothing')}</span>
           <span className="lcd-mini">{(settings.smoothing * 1000).toFixed(0)} ms</span>
         </label>
         <input
@@ -77,7 +79,7 @@ export default function ControlsPanel({ settings, onChange, viz, onVizChange }) 
 
       <div className="control">
         <label>
-          <span>Curva volumen</span>
+          <span>{t('controls.volumeCurve')}</span>
           <span className="lcd-mini">{settings.volumeCurve.toFixed(1)}</span>
         </label>
         <input
@@ -91,7 +93,7 @@ export default function ControlsPanel({ settings, onChange, viz, onVizChange }) 
       </div>
 
       <div className="control">
-        <span className="control-title">Forma de onda</span>
+        <span className="control-title">{t('controls.waveform')}</span>
         <div className="waveform-picker">
           {WAVEFORMS.map((w) => (
             <button
@@ -99,24 +101,24 @@ export default function ControlsPanel({ settings, onChange, viz, onVizChange }) 
               type="button"
               className={`waveform-btn ${settings.waveform === w ? 'active' : ''}`}
               onClick={() => update({ waveform: w })}
-              title={w}
+              title={t(`controls.waveforms.${w}`)}
               aria-pressed={settings.waveform === w}
             >
               <WaveformIcon type={w} size={26} />
-              <span>{w}</span>
+              <span>{t(`controls.waveforms.${w}`)}</span>
             </button>
           ))}
         </div>
       </div>
 
       <div className="control control-row">
-        <label><span>Escala</span></label>
+        <label><span>{t('controls.scale')}</span></label>
         <select
           value={settings.scale}
           onChange={(e) => update({ scale: e.target.value })}
         >
           {SCALE_OPTIONS.map((s) => (
-            <option key={s} value={s}>{s}</option>
+            <option key={s} value={s}>{t(`controls.scales.${s}`)}</option>
           ))}
         </select>
       </div>
@@ -127,24 +129,63 @@ export default function ControlsPanel({ settings, onChange, viz, onVizChange }) 
           className={`hand-swap ${settings.swapHands ? 'active' : ''}`}
           onClick={() => update({ swapHands: !settings.swapHands })}
           aria-pressed={!!settings.swapHands}
-          title="Intercambiar el rol de las manos"
+          title={t('controls.swap')}
         >
           <IconSwap size={16} />
           <div className="hand-swap-label">
-            <strong>{settings.swapHands ? 'L = tono · R = volumen' : 'R = tono · L = volumen'}</strong>
-            <span>Intercambiar manos</span>
+            <strong>
+              {settings.swapHands
+                ? t('controls.swapDescriptionSwapped')
+                : t('controls.swapDescriptionDefault')}
+            </strong>
+            <span>{t('controls.swap')}</span>
           </div>
         </button>
       </div>
 
       {viz && (
         <div className="viz-toggles">
-          <span className="viz-title">Visualización</span>
-          <label><input type="checkbox" checked={viz.showSkeleton} onChange={(e) => updateViz({ showSkeleton: e.target.checked })} /> Esqueleto</label>
-          <label><input type="checkbox" checked={viz.showLandmarks} onChange={(e) => updateViz({ showLandmarks: e.target.checked })} /> Puntos</label>
-          <label><input type="checkbox" checked={viz.showKeyPoint} onChange={(e) => updateViz({ showKeyPoint: e.target.checked })} /> Punto clave</label>
-          <label><input type="checkbox" checked={viz.showBoundingBox} onChange={(e) => updateViz({ showBoundingBox: e.target.checked })} /> Caja</label>
-          <label><input type="checkbox" checked={viz.showActiveBand} onChange={(e) => updateViz({ showActiveBand: e.target.checked })} /> Zona activa</label>
+          <span className="viz-title">{t('controls.viz.title')}</span>
+          <label>
+            <input
+              type="checkbox"
+              checked={viz.showSkeleton}
+              onChange={(e) => updateViz({ showSkeleton: e.target.checked })}
+            />
+            {t('controls.viz.skeleton')}
+          </label>
+          <label>
+            <input
+              type="checkbox"
+              checked={viz.showLandmarks}
+              onChange={(e) => updateViz({ showLandmarks: e.target.checked })}
+            />
+            {t('controls.viz.landmarks')}
+          </label>
+          <label>
+            <input
+              type="checkbox"
+              checked={viz.showKeyPoint}
+              onChange={(e) => updateViz({ showKeyPoint: e.target.checked })}
+            />
+            {t('controls.viz.keypoint')}
+          </label>
+          <label>
+            <input
+              type="checkbox"
+              checked={viz.showBoundingBox}
+              onChange={(e) => updateViz({ showBoundingBox: e.target.checked })}
+            />
+            {t('controls.viz.boundingBox')}
+          </label>
+          <label>
+            <input
+              type="checkbox"
+              checked={viz.showActiveBand}
+              onChange={(e) => updateViz({ showActiveBand: e.target.checked })}
+            />
+            {t('controls.viz.activeBand')}
+          </label>
         </div>
       )}
     </div>

@@ -1,0 +1,111 @@
+{
+  "header": {
+    "tagline": "Mano derecha = tono · Mano izquierda = volumen",
+    "live": "EN VIVO",
+    "idle": "DETENIDO",
+    "start": "Iniciar Theremin",
+    "stop": "Detener",
+    "fullscreenEnter": "Modo inmersivo",
+    "fullscreenExit": "Salir de modo inmersivo",
+    "language": "Idioma"
+  },
+  "tabs": {
+    "live": "En vivo",
+    "wave": "Onda",
+    "controls": "Controles",
+    "presets": "Presets",
+    "recorder": "Grabación"
+  },
+  "overlay": {
+    "title": "Listo para tocar",
+    "body": "Pulsa Iniciar Theremin y concede acceso a la cámara. Mano derecha = tono, mano izquierda = volumen."
+  },
+  "errors": {
+    "webcam": "Webcam: {{message}}",
+    "tracking": "Tracking: {{message}}"
+  },
+  "controls": {
+    "fMin": "Tono mínimo",
+    "fMax": "Tono máximo",
+    "activeMargin": "Zona activa",
+    "smoothing": "Suavizado",
+    "volumeCurve": "Curva de volumen",
+    "waveform": "Forma de onda",
+    "scale": "Escala",
+    "swap": "Intercambiar manos",
+    "swapDescriptionDefault": "R = tono · L = volumen",
+    "swapDescriptionSwapped": "L = tono · R = volumen",
+    "viz": {
+      "title": "Visualización",
+      "skeleton": "Esqueleto",
+      "landmarks": "Puntos",
+      "keypoint": "Punto clave",
+      "boundingBox": "Caja",
+      "activeBand": "Zona activa"
+    },
+    "scales": {
+      "chromatic": "Cromática",
+      "major": "Mayor",
+      "minor": "Menor",
+      "pentatonic": "Pentatónica",
+      "blues": "Blues",
+      "free": "Libre"
+    },
+    "waveforms": {
+      "sine": "Senoidal",
+      "triangle": "Triángulo",
+      "sawtooth": "Sierra",
+      "square": "Cuadrada"
+    }
+  },
+  "hud": {
+    "freq": "Frec",
+    "note": "Nota",
+    "vol": "Vol",
+    "volume": "Volumen",
+    "hands": "Manos",
+    "pitch": "tono",
+    "volumeShort": "vol"
+  },
+  "presets": {
+    "save": "Guardar",
+    "export": "Exportar",
+    "import": "Importar",
+    "empty": "Sin presets guardados.",
+    "actions": {
+      "apply": "Aplicar preset",
+      "rename": "Renombrar",
+      "overwrite": "Sobrescribir con actual",
+      "delete": "Eliminar"
+    },
+    "prompts": {
+      "name": "Nombre del preset",
+      "default": "Preset {{n}}",
+      "delete": "¿Eliminar este preset?",
+      "overwrite": "¿Sobrescribir este preset con la configuración actual?"
+    },
+    "errors": {
+      "import": "Importación fallida: {{message}}",
+      "invalidFormat": "Formato inválido",
+      "noValid": "Sin presets válidos"
+    }
+  },
+  "recorder": {
+    "record": "Grabar",
+    "stop": "Detener",
+    "rec": "REC",
+    "clipsOne": "{{count}} clip",
+    "clipsOther": "{{count}} clips",
+    "noClips": "sin clips",
+    "deleteAll": "Eliminar todas",
+    "promptDeleteAll": "¿Eliminar las {{count}} grabaciones?",
+    "actions": {
+      "download": "Descargar",
+      "delete": "Eliminar"
+    },
+    "errors": {
+      "audio": "Audio no inicializado.",
+      "start": "No se pudo iniciar: {{message}}"
+    }
+  }
+}

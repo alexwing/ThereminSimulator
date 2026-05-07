@@ -109,6 +109,53 @@ export const IconWave = (p) => (
   </Svg>
 );
 
+export const IconActivity = (p) => (
+  <Svg {...p}>
+    <path d="M3 12h4l3-9 4 18 3-9h4" />
+  </Svg>
+);
+
+export const IconSliders = (p) => (
+  <Svg {...p}>
+    <path d="M4 6h10" /><path d="M18 6h2" /><circle cx="16" cy="6" r="2" fill="currentColor" stroke="none" />
+    <path d="M4 12h4" /><path d="M12 12h8" /><circle cx="10" cy="12" r="2" fill="currentColor" stroke="none" />
+    <path d="M4 18h12" /><path d="M20 18h0" /><circle cx="18" cy="18" r="2" fill="currentColor" stroke="none" />
+  </Svg>
+);
+
+export const IconBookmark = (p) => (
+  <Svg {...p}>
+    <path d="M6 4h12v17l-6-4-6 4z" />
+  </Svg>
+);
+
+export const IconMaximize = (p) => (
+  <Svg {...p}>
+    <path d="M4 9V4h5" />
+    <path d="M20 9V4h-5" />
+    <path d="M4 15v5h5" />
+    <path d="M20 15v5h-5" />
+  </Svg>
+);
+
+export const IconMinimize = (p) => (
+  <Svg {...p}>
+    <path d="M9 4v5H4" />
+    <path d="M15 4v5h5" />
+    <path d="M9 20v-5H4" />
+    <path d="M15 20v-5h5" />
+  </Svg>
+);
+
+export const IconGlobe = (p) => (
+  <Svg {...p}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M3 12h18" />
+    <path d="M12 3a14 14 0 0 1 0 18" />
+    <path d="M12 3a14 14 0 0 0 0 18" />
+  </Svg>
+);
+
 /** Waveform thumbnail (sine / triangle / sawtooth / square). */
 export function WaveformIcon({ type, size = 36 }) {
   const w = 60;

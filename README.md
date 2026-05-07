@@ -80,3 +80,14 @@ src/
 
 - [x] La visualizacion de los tonos/nota/volumen se desbordan en alto cuando son muy altos, se podria ajustar para que se mantengan dentro del canvas
 - [x] La parte de grabacion deberia poder eliminar grabaciones anteriores. Aparte se desborda por abajo cada grabacion, intentar conseguir que no genere scroll la aplicacion, sin superar el alto de la imagen de captura.
+
+- [ ] Las manos siguen sin corresponderse a la pantalla de visualizacion, analizar que puede estar pasando, si es un tema de la camara o del canvas, o de la logica de deteccion de manos.
+- [ ] Poder intercambiar las manos para controlar tono/volumen segun preferencia del usuario
+- [ ] Añadir iconos para las acciones de grabar, reproducir, eliminar, etc.
+- [ ] Darle un aspecto más atractivo a la interfaz, algo estilo synthesizer retrofuturista.
+- [ ] Añadir mas formas de onda (sawtooth, square, etc.) y mostrarlas con iconos o miniaturas para que el usuario pueda elegir visualmente.
+- [ ] Añadir un modo de visualizacion de las ondas sonoras generadas, para que el usuario pueda ver en tiempo real como se forman las ondas a partir de sus movimientos.
+- [ ] Añadir cambio de indioma (español/inglés) para la interfaz y los controles. Situar el selector de idioma en un lugar visible, como la esquina superior derecha, a la izquierda del botón de iniciar theremin.
+- [ ] Usar para la traducción un sistema de internacionalización (i18n) como react-i18next, para facilitar la gestión de los textos en diferentes idiomas y permitir añadir más idiomas en el futuro sin complicaciones.
+- [ ] Sustituir los textos de los controles por iconos universales en las pestañas En Vivo, Onda, Grabación, etc., para que la interfaz sea más visual y atractiva. Asegurarse de que los iconos sean intuitivos y representen claramente su función para evitar confusiones.
+- [ ] Añadir un modo pantalla completa para la visualización del theremin, ocultando los controles y mostrando solo el video y el canvas, para una experiencia más inmersiva. Permitir al usuario alternar entre el modo completo y el modo con controles según su preferencia.

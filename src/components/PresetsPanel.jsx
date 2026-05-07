@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { IconPlus, IconDownload, IconUpload, IconEdit, IconRefresh, IconClose } from './Icons.jsx';
 
 const newId = () =>
@@ -7,19 +8,21 @@ const newId = () =>
     : `p-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 
 export default function PresetsPanel({ presets, settings, onChange, onApply }) {
+  const { t } = useTranslation();
   const [editingId, setEditingId] = useState(null);
   const [draftName, setDraftName] = useState('');
   const [error, setError] = useState(null);
   const fileInputRef = useRef(null);
 
   const saveCurrent = () => {
-    const name = window.prompt('Nombre del preset', `Preset ${presets.length + 1}`);
+    const defaultName = t('presets.prompts.default', { n: presets.length + 1 });
+    const name = window.prompt(t('presets.prompts.name'), defaultName);
     if (!name) return;
     onChange([...presets, { id: newId(), name, settings }]);
   };
 
   const remove = (id) => {
-    if (!window.confirm('¿Eliminar este preset?')) return;
+    if (!window.confirm(t('presets.prompts.delete'))) return;
     onChange(presets.filter((p) => p.id !== id));
   };
 
@@ -35,7 +38,7 @@ export default function PresetsPanel({ presets, settings, onChange, onApply }) {
   };
 
   const overwrite = (id) => {
-    if (!window.confirm('¿Sobrescribir este preset con la configuración actual?')) return;
+    if (!window.confirm(t('presets.prompts.overwrite'))) return;
     onChange(presets.map((p) => (p.id === id ? { ...p, settings } : p)));
   };
 
@@ -60,16 +63,16 @@ export default function PresetsPanel({ presets, settings, onChange, onApply }) {
       const text = await file.text();
       const data = JSON.parse(text);
       const incoming = Array.isArray(data) ? data : data?.presets;
-      if (!Array.isArray(incoming)) throw new Error('Formato inválido');
+      if (!Array.isArray(incoming)) throw new Error(t('presets.errors.invalidFormat'));
       const cleaned = incoming
         .filter((p) => p && typeof p.name === 'string' && p.settings && typeof p.settings === 'object')
         .map((p) => ({ id: p.id || newId(), name: p.name, settings: p.settings }));
-      if (!cleaned.length) throw new Error('Sin presets válidos');
+      if (!cleaned.length) throw new Error(t('presets.errors.noValid'));
       const byId = new Map(presets.map((p) => [p.id, p]));
       for (const p of cleaned) byId.set(p.id, p);
       onChange(Array.from(byId.values()));
     } catch (err) {
-      setError(`Importación fallida: ${err.message}`);
+      setError(t('presets.errors.import', { message: err.message }));
     }
   };
 
@@ -77,13 +80,22 @@ export default function PresetsPanel({ presets, settings, onChange, onApply }) {
     <div className="presets">
       <div className="row">
         <button className="btn" onClick={saveCurrent}>
-          <IconPlus size={14} /> Guardar
+          <IconPlus size={14} /> {t('presets.save')}
         </button>
-        <button className="btn secondary" onClick={exportJson} disabled={!presets.length} title="Exportar JSON">
-          <IconDownload size={14} /> Exportar
+        <button
+          className="btn secondary"
+          onClick={exportJson}
+          disabled={!presets.length}
+          title={t('presets.export')}
+        >
+          <IconDownload size={14} /> {t('presets.export')}
         </button>
-        <button className="btn secondary" onClick={() => fileInputRef.current?.click()} title="Importar JSON">
-          <IconUpload size={14} /> Importar
+        <button
+          className="btn secondary"
+          onClick={() => fileInputRef.current?.click()}
+          title={t('presets.import')}
+        >
+          <IconUpload size={14} /> {t('presets.import')}
         </button>
         <input
           ref={fileInputRef}
@@ -101,7 +113,7 @@ export default function PresetsPanel({ presets, settings, onChange, onApply }) {
       {error && <div className="error">{error}</div>}
 
       {presets.length === 0 ? (
-        <div className="empty">Sin presets guardados.</div>
+        <div className="empty">{t('presets.empty')}</div>
       ) : (
         <ul className="preset-list">
           {presets.map((preset) => (
@@ -121,16 +133,34 @@ export default function PresetsPanel({ presets, settings, onChange, onApply }) {
               ) : (
                 <button
                   className="preset-name"
-                  title="Aplicar preset"
+                  title={t('presets.actions.apply')}
                   onClick={() => onApply(preset)}
                 >
                   {preset.name}
                 </button>
               )}
               <div className="preset-actions">
-                <button title="Renombrar" onClick={() => startRename(preset)}><IconEdit size={14} /></button>
-                <button title="Sobrescribir con actual" onClick={() => overwrite(preset.id)}><IconRefresh size={14} /></button>
-                <button title="Eliminar" onClick={() => remove(preset.id)}><IconClose size={14} /></button>
+                <button
+                  title={t('presets.actions.rename')}
+                  aria-label={t('presets.actions.rename')}
+                  onClick={() => startRename(preset)}
+                >
+                  <IconEdit size={14} />
+                </button>
+                <button
+                  title={t('presets.actions.overwrite')}
+                  aria-label={t('presets.actions.overwrite')}
+                  onClick={() => overwrite(preset.id)}
+                >
+                  <IconRefresh size={14} />
+                </button>
+                <button
+                  title={t('presets.actions.delete')}
+                  aria-label={t('presets.actions.delete')}
+                  onClick={() => remove(preset.id)}
+                >
+                  <IconClose size={14} />
+                </button>
               </div>
             </li>
           ))}

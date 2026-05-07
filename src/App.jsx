@@ -1,10 +1,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import WebcamView from './components/WebcamView.jsx';
 import ControlsPanel from './components/ControlsPanel.jsx';
 import HUD from './components/HUD.jsx';
 import Recorder from './components/Recorder.jsx';
 import PresetsPanel from './components/PresetsPanel.jsx';
 import Oscilloscope from './components/Oscilloscope.jsx';
+import LanguageSwitcher from './components/LanguageSwitcher.jsx';
+import {
+  IconActivity, IconWave, IconSliders, IconBookmark, IconRecord,
+  IconMaximize, IconMinimize,
+} from './components/Icons.jsx';
 import { useWebcam } from './hooks/useWebcam.js';
 import { useHandTracking } from './hooks/useHandTracking.js';
 import { useAudioEngine } from './hooks/useAudioEngine.js';
@@ -31,20 +37,22 @@ const DEFAULT_VIZ = {
 };
 
 const TABS = [
-  { id: 'live', label: 'En vivo' },
-  { id: 'wave', label: 'Onda' },
-  { id: 'controls', label: 'Controles' },
-  { id: 'presets', label: 'Presets' },
-  { id: 'recorder', label: 'Grabación' },
+  { id: 'live', icon: IconActivity },
+  { id: 'wave', icon: IconWave },
+  { id: 'controls', icon: IconSliders },
+  { id: 'presets', icon: IconBookmark },
+  { id: 'recorder', icon: IconRecord },
 ];
 
 export default function App() {
+  const { t } = useTranslation();
   const [running, setRunning] = useState(false);
   const [settings, setSettings] = usePersistentState('theremin:settings', DEFAULT_SETTINGS);
   const [viz, setViz] = usePersistentState('theremin:viz', DEFAULT_VIZ);
   const [presets, setPresets] = usePersistentState('theremin:presets', []);
   const [activeTab, setActiveTab] = useState('live');
   const [live, setLive] = useState({ freq: 0, gain: 0 });
+  const [immersive, setImmersive] = useState(false);
 
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
@@ -58,6 +66,15 @@ export default function App() {
     synth.setWaveform(settings.waveform);
     synth.setSmoothing(settings.smoothing);
   }, [settings.waveform, settings.smoothing, synthRef, audioReady]);
+
+  // Keep CSS state in sync if the user exits fullscreen with Esc.
+  useEffect(() => {
+    const onChange = () => {
+      if (!document.fullscreenElement) setImmersive((v) => v && false);
+    };
+    document.addEventListener('fullscreenchange', onChange);
+    return () => document.removeEventListener('fullscreenchange', onChange);
+  }, []);
 
   const handleFrame = useCallback(
     (hands) => {
@@ -98,6 +115,20 @@ export default function App() {
   const handleStop = () => {
     setRunning(false);
     setLive({ freq: 0, gain: 0 });
+  };
+
+  const toggleImmersive = async () => {
+    const next = !immersive;
+    setImmersive(next);
+    try {
+      if (next && !document.fullscreenElement) {
+        await document.documentElement.requestFullscreen?.();
+      } else if (!next && document.fullscreenElement) {
+        await document.exitFullscreen?.();
+      }
+    } catch {
+      // Some browsers reject fullscreen in non-user gestures; the CSS state still applies.
+    }
   };
 
   const getRecorderStream = useCallback(
@@ -146,22 +177,33 @@ export default function App() {
   }, [activeTab, live, hands, settings, viz, presets, audioReady, getRecorderStream, getAnalyser]);
 
   return (
-    <div className="app">
+    <div className={`app ${immersive ? 'app--immersive' : ''}`}>
       <header className="app-header">
         <div className="brand">
           <h1>THEREMIN<span className="brand-accent">·SIM</span></h1>
           <div className="subtitle">
-            <span>Mano derecha = tono · Mano izquierda = volumen</span>
+            <span>{t('header.tagline')}</span>
             {running
-              ? <span className="tag live">EN VIVO</span>
-              : <span className="tag idle">DETENIDO</span>}
+              ? <span className="tag live">{t('header.live')}</span>
+              : <span className="tag idle">{t('header.idle')}</span>}
           </div>
         </div>
         <div className="header-actions">
+          <LanguageSwitcher />
+          <button
+            type="button"
+            className="btn-icon header-toggle"
+            onClick={toggleImmersive}
+            title={immersive ? t('header.fullscreenExit') : t('header.fullscreenEnter')}
+            aria-label={immersive ? t('header.fullscreenExit') : t('header.fullscreenEnter')}
+            aria-pressed={immersive}
+          >
+            {immersive ? <IconMinimize size={16} /> : <IconMaximize size={16} />}
+          </button>
           {!running ? (
-            <button className="btn power" onClick={handleStart}>● Iniciar Theremin</button>
+            <button className="btn power" onClick={handleStart}>● {t('header.start')}</button>
           ) : (
-            <button className="btn secondary" onClick={handleStop}>■ Detener</button>
+            <button className="btn secondary" onClick={handleStop}>■ {t('header.stop')}</button>
           )}
         </div>
       </header>
@@ -177,31 +219,42 @@ export default function App() {
           {!running && (
             <div className="start-overlay">
               <div className="start-card">
-                <h2>Listo para tocar</h2>
-                <p>
-                  Pulsa <strong>Iniciar Theremin</strong> y concede acceso a la cámara.
-                  Mano derecha = tono, mano izquierda = volumen.
-                </p>
+                <h2>{t('overlay.title')}</h2>
+                <p>{t('overlay.body')}</p>
               </div>
             </div>
           )}
-          {camError && <div className="error overlay-error">Webcam: {camError}</div>}
-          {trackError && <div className="error overlay-error">Tracking: {trackError}</div>}
+          {camError && (
+            <div className="error overlay-error">
+              {t('errors.webcam', { message: camError })}
+            </div>
+          )}
+          {trackError && (
+            <div className="error overlay-error">
+              {t('errors.tracking', { message: trackError })}
+            </div>
+          )}
         </div>
 
         <aside className="side-panel panel">
           <nav className="tabs" role="tablist">
-            {TABS.map((t) => (
-              <button
-                key={t.id}
-                role="tab"
-                aria-selected={activeTab === t.id}
-                className={`tab ${activeTab === t.id ? 'active' : ''}`}
-                onClick={() => setActiveTab(t.id)}
-              >
-                {t.label}
-              </button>
-            ))}
+            {TABS.map((tab) => {
+              const Icon = tab.icon;
+              const label = t(`tabs.${tab.id}`);
+              return (
+                <button
+                  key={tab.id}
+                  role="tab"
+                  aria-selected={activeTab === tab.id}
+                  aria-label={label}
+                  title={label}
+                  className={`tab ${activeTab === tab.id ? 'active' : ''}`}
+                  onClick={() => setActiveTab(tab.id)}
+                >
+                  <Icon size={18} />
+                </button>
+              );
+            })}
           </nav>
           <div className="tab-content">{tabContent}</div>
         </aside>
